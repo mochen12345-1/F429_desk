@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>项目修改记录</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; margin: 40px; background: #f5f5f5; }
+h1 { color: #333; }
+h2 { color: #555; margin-top: 30px; border-bottom: 2px solid #ddd; padding-bottom: 6px; }
+h3 { color: #666; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; }
+th { background: #4a90d9; color: #fff; }
+tr:nth-child(even) { background: #f9f9f9; }
+pre { background: #282c34; color: #abb2bf; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+code { font-family: "Consolas", "Courier New", monospace; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12px; font-weight: bold; }
+.tag-add { background: #c6e6c6; color: #2a7a2a; }
+.tag-del { background: #f4c6c6; color: #a02a2a; }
+.tag-mod { background: #c6d9f0; color: #2a5a8a; }
+.tag-keep { background: #fef6c6; color: #8a7a2a; }
+hr { border: none; border-top: 2px solid #4a90d9; margin: 40px 0; }
+</style>
+</head>
+<body>
+
+<h1>项目修改记录</h1>
+<p><strong>日期:</strong> 2026-06-04</p>
+
+<!-- ==================== 第一批修改 ==================== -->
+<h2>一、UART 模块 — printf 串口重定向</h2>
+<p><strong>目的:</strong> 实现 USART6 的 printf/scanf 串口重定向，支持在 main 中动态指定目标串口，并完善注释文档</p>
+
+<h3>修改文件清单</h3>
+<table>
+<tr><th>#</th><th>文件</th><th>操作</th></tr>
+<tr><td>1</td><td><code>Core/BSP/UART/uart.c</code></td><td><span class="tag tag-mod">重构</span></td></tr>
+<tr><td>2</td><td><code>Core/BSP/UART/uart.h</code></td><td><span class="tag tag-mod">重构</span></td></tr>
+<tr><td>3</td><td><code>Core/Src/main.c</code></td><td><span class="tag tag-mod">修改</span></td></tr>
+</table>
+
+<h3>详细变更</h3>
+
+<h4>1. uart.c</h4>
+<table>
+<tr><th>类型</th><th>说明</th></tr>
+<tr><td><span class="tag tag-mod">修改</span></td><td>文件头注释：修正乱码，补充 USART6 重定向方案概要说明</td></tr>
+<tr><td><span class="tag tag-mod">修改</span></td><td><code>#include &lt;stdio.h&gt;</code> 注释：补充用途说明</td></tr>
+<tr><td><span class="tag tag-add">新增</span></td><td><code>static UART_HandleTypeDef *g_printf_huart = NULL;</code> — printf 重定向目标串口指针，由 <code>UART_SetPrintfPort()</code> 设置</td></tr>
+<tr><td><span class="tag tag-add">新增</span></td><td>全局变量定义：<code>UART_HandleTypeDef huart1 ~ huart6;</code> — 解决 <code>huart6</code> 未定义链接错误（L6218E）</td></tr>
+<tr><td><span class="tag tag-mod">修改</span></td><td>全局变量注释：为每个 <code>huart</code> 句柄添加行内注释，标注初始化状态</td></tr>
+<tr><td><span class="tag tag-mod">修改</span></td><td><code>UART_Init()</code> 注释：添加 Doxygen 函数注释，内部各步骤增加分隔注释</td></tr>
+<tr><td><span class="tag tag-add">新增</span></td><td><code>UART_SetPrintfPort(UART_HandleTypeDef *huart)</code> — 在 main 中调用，动态指定 printf 重定向的目标串口</td></tr>
+<tr><td><span class="tag tag-mod">修改</span></td><td><code>fputc()</code>：从硬编码 <code>&amp;huart6</code> 改为通过 <code>g_printf_huart</code> 指针发送，增加空指针保护</td></tr>
+<tr><td><span class="tag tag-mod">修改</span></td><td><code>fgetc()</code>：从硬编码 <code>&amp;huart6</code> 改为通过 <code>g_printf_huart</code> 指针接收，增加空指针保护</td></tr>
+<tr><td><span class="tag tag-mod">修改</span></td><td><code>fputc()</code> / <code>fgetc()</code> 注释：添加完整 Doxygen 注释，说明 MicroLIB 依赖及使用前提</td></tr>
+</table>
+
+<h4>2. uart.h</h4>
+<table>
+<tr><th>类型</th><th>说明</th></tr>
+<tr><td><span class="tag tag-mod">修改</span></td><td>文件头注释：修正乱码，补充 MicroLIB 依赖说明</td></tr>
+<tr><td><span class="tag tag-mod">修改</span></td><td><code>#include</code> 注释：修正乱码</td></tr>
+<tr><td><span class="tag tag-add">新增</span></td><td><code>void UART_SetPrintfPort(UART_HandleTypeDef *huart);</code> — 声明动态设置 printf 重定向端口的函数</td></tr>
+<tr><td><span class="tag tag-mod">修改</span></td><td>函数声明注释：更新为通过 <code>g_printf_huart</code> 发送/接收的说明</td></tr>
+</table>
+
+<h4>3. main.c</h4>
+<table>
+<tr><th>类型</th><th>修改前</th><th>修改后</th></tr>
+<tr><td><span class="tag tag-add">新增</span></td><td>—</td><td><code>UART_SetPrintfPort(&amp;huart6);</code> 在 <code>UART_Init()</code> 之后调用，指定 printf 重定向到 USART6</td></tr>
+</table>
+
+<h3>架构变化</h3>
+<pre>修改前:   fputc() 硬编码 &amp;huart6 → 无法切换串口
+          fgetc() 硬编码 &amp;huart6 → 无法切换串口
+
+修改后:   main.c → UART_SetPrintfPort(&amp;huart6)
+                         ↓ 设置 g_printf_huart = &amp;huart6
+              fputc() / fgetc() → g_printf_huart (可动态指向任意已初始化的 UART)
+
+切换示例:   UART_SetPrintfPort(&amp;huart1);  // 切换到 USART1
+          UART_SetPrintfPort(NULL);    // 禁用 printf 输出</pre>
+
+<h3>修复的错误</h3>
+<table>
+<tr><th>错误编号</th><th>描述</th><th>根因</th><th>解决方案</th></tr>
+<tr>
+  <td><code>#20</code></td>
+  <td><code>main.c(104): error: #20: identifier "huart6" is undefined</code></td>
+  <td><code>uart.h</code> 已有 extern 声明，但 <code>uart.c</code> 缺少全局变量定义</td>
+  <td>在 <code>uart.c</code> 中添加 <code>UART_HandleTypeDef huart1 ~ huart6;</code> 定义</td>
+</tr>
+<tr>
+  <td><code>L6218E</code></td>
+  <td><code>Undefined symbol huart6 (referred from main.o)</code></td>
+  <td>链接器找不到 <code>huart6</code> 的定义</td>
+  <td>同上</td>
+</tr>
+</table>
+
+<h3>USART6 硬件配置</h3>
+<pre>引脚:   PC6 = USART6_TX (复用推挽, AF8)
+        PC7 = USART6_RX (复用推挽, AF8)
+参数:   115200-8-N-1, 无流控, 16倍过采样
+依赖:   Keil MDK MicroLIB（需在工程选项中勾选 "Use MicroLIB"）</pre>
+
+<hr>
+
+<!-- ==================== 第二批修改 ==================== -->
+<h2>二、HAL_TIM_PeriodElapsedCallback 重定义修复</h2>
+<p><strong>目的:</strong> 解决 <code>HAL_TIM_PeriodElapsedCallback</code> 在 <code>key.c</code> 和 <code>stm32f4xx_it.c</code> 中多重定义的链接错误，统一回调入口</p>
+
+<h3>错误信息</h3>
+<pre>L6200E: Symbol HAL_TIM_PeriodElapsedCallback multiply defined (by key.o and stm32f4xx_it.o)</pre>
+
+<h3>修改文件清单</h3>
+<table>
+<tr><th>#</th><th>文件</th><th>操作</th></tr>
+<tr><td>1</td><td><code>Core/Src/stm32f4xx_it.c</code></td><td><span class="tag tag-mod">合并</span></td></tr>
+<tr><td>2</td><td><code>Core/BSP/key/key.c</code></td><td><span class="tag tag-mod">删除 + 重构</span></td></tr>
+</table>
+
+<h3>详细变更</h3>
+
+<h4>1. stm32f4xx_it.c</h4>
+<table>
+<tr><th>类型</th><th>说明</th></tr>
+<tr><td><span class="tag tag-add">新增</span></td><td>添加头文件 <code>#include "key.h"</code>、<code>#include "LED.h"</code>、<code>#include "BUZZER.h"</code>，使 TIM2 消抖逻辑可访问 KEY/LED/BUZZER 外设</td></tr>
+<tr><td><span class="tag tag-mod">合并</span></td><td><code>HAL_TIM_PeriodElapsedCallback()</code> 新增 TIM2 分支：10ms 消抖超时后再次确认按键电平，仍为低才置位 <code>KEYx_State</code> 并触发 LED/蜂鸣器动作</td></tr>
+<tr><td><span class="tag tag-mod">保留</span></td><td>TIM3 分支（1ms 计数 + printf 输出）保持不变</td></tr>
+</table>
+
+<h4>2. key.c</h4>
+<table>
+<tr><th>类型</th><th>说明</th></tr>
+<tr><td><span class="tag tag-del">删除</span></td><td>删除整个 <code>HAL_TIM_PeriodElapsedCallback()</code> 函数（原 169~198 行），消抖逻辑已迁移至 <code>stm32f4xx_it.c</code></td></tr>
+<tr><td><span class="tag tag-mod">重构</span></td><td>消抖定时器句柄 <code>static TIM_HandleTypeDef htim_debounce;</code> 改为 <code>TIM_HandleTypeDef htim2;</code>（去掉 static，改为全局可见），使 <code>stm32f4xx_it.c</code> 可通过 <code>extern</code> 访问</td></tr>
+<tr><td><span class="tag tag-mod">重构</span></td><td>所有 <code>htim_debounce</code> 引用统一替换为 <code>htim2</code>（共 6 处）</td></tr>
+</table>
+
+<h3>架构变化</h3>
+<pre>修改前:
+  stm32f4xx_it.c  → HAL_TIM_PeriodElapsedCallback() { TIM3 1ms 计数 }
+  key.c           → HAL_TIM_PeriodElapsedCallback() { TIM2 按键消抖 }
+  ❌ 链接错误：同一个函数在两个 .o 中定义
+
+修改后:
+  stm32f4xx_it.c  → HAL_TIM_PeriodElapsedCallback() {
+                       TIM3 分支 → 1ms 计数
+                       TIM2 分支 → 按键消抖（10ms 超时确认）
+                    }
+  key.c           → 只保留 TIM2_IRQHandler() 中断入口，回调逻辑已移除
+  ✅ 单一回调入口，通过 htim->Instance 区分定时器来源</pre>
+
+<h3>使用说明</h3>
+<pre>1. 在 Keil 工程选项中勾选 "Use MicroLIB"
+2. 在 main.c 中初始化后调用:
+     UART_Init();
+     UART_SetPrintfPort(&amp;huart6);   // 指定 printf 重定向到 USART6
+     KEY_Init();                     // 初始化按键 + TIM2 消抖定时器
+     TIM3_Init();                    // 初始化 1ms 系统定时器
+3. 之后即可正常使用 printf / scanf / 按键中断</pre>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(\"D:/KEIL5/UV4/UV4.exe\" -b \"d:/clion_pro/F429_desk/MDK-ARM/F429_DEMO.uvprojx\" -o \"d:/clion_pro/F429_desk/MDK-ARM/build.log\")"
+    ]
+  }
+}
