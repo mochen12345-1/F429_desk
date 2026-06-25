@@ -1,9 +1,8 @@
-
 /**
   ******************************************************************************
   * @file    servo.c
-  * @brief   ï¿½ï¿½Å¹ï¿½ï¿½ï¿½ PWM ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´ï¿½Ä¼ï¿½
-  *          Ê¹ï¿½ï¿½ STM32 HALï¿½ï¿½PWM ï¿½ï¿½ï¿½Æ¹ï¿½Í¨ï¿½ï¿½Òµï¿½ï¿½Ö±ï¿½ï¿½ï¿½ï¿½Å¹ï¿½
+  * @brief   ¶æ»ú PWM ¿ØÖÆÇý¶¯Ô´ÎÄ¼þ
+  *          »ùÓÚ STM32 HAL¿âµÄPWM Êä³öÅäÖÃÊµÏÖ¶æ»ú¿ØÖÆ
   ******************************************************************************
   */
 
@@ -11,7 +10,7 @@
 #include "delay.h"
 #include <math.h>
 
-/* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ -----------------------------------------------------------*/
+/* ¶æ»ú¶¨Ê±Æ÷¶ÔÏó½á¹¹Ìå -----------------------------------------------*/
 typedef struct
 {
     TIM_HandleTypeDef   htim;
@@ -24,10 +23,10 @@ typedef struct
     uint8_t             is_moving;
 } ServoTimObj;
 
-/* PWM Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Êµï¿½ï¿½ */
+/* PWM ¶æ»ú¶ÔÏóÊµÀý */
 static ServoTimObj servo_tim = {0};
 
-/* ï¿½ï¿½Å¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½ä±£ */
+/* ¶æ»úÒý½ÅÓ³Éä±í */
 static const struct
 {
     GPIO_TypeDef   *port;
@@ -41,14 +40,14 @@ static const struct
     { SERVO4_TIM_PORT, SERVO4_TIM_PIN,  TIM_CHANNEL_4 },
 };
 
-/* ï¿½ï¿½Å¹ï¿½ï¿½ï¿½ PWM ï¿½ï¿½Ê¼ï¿½ï¿½ -----------------------------------------------*/
+/* ³õÊ¼»¯ TIM ¶¨Ê±Æ÷ºÍ PWM Êä³ö -----------------------------------------------*/
 static void Servo_TIM_PWM_Init(void)
 {
     uint32_t pwm_freq = 50;
     uint32_t psc = SERVO_PWM_PRESCALER;
     uint32_t period = (SystemCoreClock / 1000000) / psc / pwm_freq - 1;
 
-    /* Ê¹ï¿½ï¿½ TIM ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ */
+    /* ÅäÖÃ TIM ¶¨Ê±Æ÷»ù´¡²ÎÊý */
     servo_tim.htim.Instance = SERVO1_TIM;
     servo_tim.htim.Init.Prescaler = psc - 1;
     servo_tim.htim.Init.Period = period;
@@ -60,7 +59,7 @@ static void Servo_TIM_PWM_Init(void)
         while (1);
     }
 
-    /* ï¿½ï¿½ï¿½ï¿½ PWM Ä£Ê½ */
+    /* ÅäÖÃ PWM Ä£Ê½ */
     servo_tim.sConfigOC.OCMode = TIM_OCMODE_PWM1;
     servo_tim.sConfigOC.Pulse = SERVO_MID_PULSE;
     servo_tim.sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
@@ -83,21 +82,21 @@ static void Servo_TIM_PWM_Init(void)
         while (1);
     }
 
-    /* ï¿½ï¿½ï¿½ï¿½ PWM ï¿½ï¿½ï¿½ï¿½ */
+    /* Æô¶¯ PWM Êä³öÍ¨µÀ */
     HAL_TIM_PWM_Start(&servo_tim.htim, TIM_CHANNEL_1);
     HAL_TIM_PWM_Start(&servo_tim.htim, TIM_CHANNEL_2);
     HAL_TIM_PWM_Start(&servo_tim.htim, TIM_CHANNEL_3);
     HAL_TIM_PWM_Start(&servo_tim.htim, TIM_CHANNEL_4);
 
-    /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼Î»ï¿½ï¿½ - 90ï¿½ï¿½ï¿½ï¿½Ð´Ð£Î» */
-    HAL_TIM_PWM_SetPeriod(&servo_tim.htim, period);
+    /* ÉèÖÃ³õÊ¼Î»ÖÃ - 90¶È£¨ÖÐÁ¢Î»ÖÃ£©Ð´ÈëÐ£Õý */
+    __HAL_TIM_SET_AUTORELOAD(&servo_tim.htim, period);
 
     __HAL_TIM_SET_COMPARE(&servo_tim.htim, TIM_CHANNEL_1, SERVO_MID_PULSE);
     __HAL_TIM_SET_COMPARE(&servo_tim.htim, TIM_CHANNEL_2, SERVO_MID_PULSE);
     __HAL_TIM_SET_COMPARE(&servo_tim.htim, TIM_CHANNEL_3, SERVO_MID_PULSE);
     __HAL_TIM_SET_COMPARE(&servo_tim.htim, TIM_CHANNEL_4, SERVO_MID_PULSE);
 
-    /* ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+    /* ³õÊ¼»¯Âö³å´æ´¢ */
     for (int i = 0; i < SERVO_COUNT; i++)
     {
         servo_tim.pulses[i] = SERVO_MID_PULSE;
@@ -105,16 +104,16 @@ static void Servo_TIM_PWM_Init(void)
     }
 }
 
-/* GPIO ï¿½ï¿½Ê¼ï¿½ï¿½ -------------------------------------------------------*/
+/* GPIO Òý½Å³õÊ¼»¯ -------------------------------------------------------*/
 static void Servo_GPIO_Init(void)
 {
     GPIO_InitTypeDef GPIO_InitStruct = {0};
 
-    /* Ê¹ï¿½ï¿½ GPIO Ê±ï¿½ï¿½ */
+    /* Ê¹ÄÜ GPIO Ê±ÖÓ */
     __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_GPIOB_CLK_ENABLE();
 
-    /* TIM3 PWM GPIO ï¿½ï¿½ï¿½ï¿½ */
+    /* TIM3 PWM GPIO Òý½ÅÅäÖÃ */
     GPIO_InitStruct.Pin = SERVO1_TIM_PIN | SERVO2_TIM_PIN;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
@@ -127,35 +126,35 @@ static void Servo_GPIO_Init(void)
     HAL_GPIO_Init(SERVO3_TIM_PORT, &GPIO_InitStruct);
 }
 
-/* ï¿½ï¿½Å¹ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½ -----------------------------------------------------------*/
+/* ¶æ»úÏµÍ³³õÊ¼»¯ -----------------------------------------------------------*/
 void Servo_Init(void)
 {
-    /* Ê¹ï¿½ï¿½ TIM ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ */
+    /* Ê¹ÄÜ TIM ¶¨Ê±Æ÷Ê±ÖÓ */
     SERVO1_TIM_CLK_ENABLE();
 
-    /* ï¿½ï¿½Ê¼ï¿½ï¿½ GPIO ï¿½ï¿½ PWM */
+    /* ³õÊ¼»¯ GPIO ºÍ PWM */
     Servo_GPIO_Init();
     Servo_TIM_PWM_Init();
 }
 
-/* PWM Öµï¿½ï¿½Ð´ -------------------------------------------------------------*/
+/* PWM Âö³åÐ´Èë -------------------------------------------------------------*/
 static void Servo_WritePulse(uint8_t idx, uint16_t pulse)
 {
     if (idx >= SERVO_COUNT)
         return;
 
-    /* ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î§ */
+    /* ÏÞÖÆÂö³å·¶Î§ */
     if (pulse < SERVO_MIN_PULSE) pulse = SERVO_MIN_PULSE;
     if (pulse > SERVO_MAX_PULSE) pulse = SERVO_MAX_PULSE;
 
-    /* Ð´ï¿½ï¿½ PWM ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµ */
+    /* Ð´Èë PWM ±È½Ï¼Ä´æÆ÷ */
     __HAL_TIM_SET_COMPARE(&servo_tim.htim, servo_pins[idx].channel, pulse);
 
-    /* ï¿½ï¿½ï¿½ï¿½ï¿½æ´¢ */
+    /* ¸üÐÂÂö³å´æ´¢ */
     servo_tim.pulses[idx] = pulse;
 }
 
-/* PWM Öµï¿½ï¿½È¡ -------------------------------------------------------------*/
+/* PWM Âö³å¶ÁÈ¡ -------------------------------------------------------------*/
 uint16_t Servo_GetPulse(ServoID id)
 {
     if (id >= SERVO_NUM)
@@ -163,17 +162,17 @@ uint16_t Servo_GetPulse(ServoID id)
     return servo_tim.pulses[id];
 }
 
-/* ï¿½ï¿½È¦×ªï¿½ï¿½Îª PWM Öµ (0~180ï¿½ï¿½ -> 500~2500us) -----------------------------------*/
+/* ½Ç¶È×ª»»Îª PWM Âö³å (0~180¶È -> 500~2500us) -----------------------------------*/
 static uint16_t AngleToPulse(float angle)
 {
     if (angle < 0.0f) angle = 0.0f;
     if (angle > 180.0f) angle = 180.0f;
 
-    /* Ó¡ï¿½ß»ï¿½ï¿½ï¿½ï¿½ï¿½ */
+    /* ÏßÐÔÓ³Éä¼ÆËã */
     return (uint16_t)(SERVO_MIN_PULSE + (angle / 180.0f) * (SERVO_MAX_PULSE - SERVO_MIN_PULSE));
 }
 
-/* ï¿½ï¿½PWMÖµ×ªï¿½ï¿½Îªï¿½ï¿½È¦ (500~2500us -> 0~180ï¿½ï¿½) -----------------------------------*/
+/* Âö³å×ª»»Îª½Ç¶ÈPWM (500~2500us -> 0~180¶È) -----------------------------------*/
 static float PulseToAngle(uint16_t pulse)
 {
     if (pulse < SERVO_MIN_PULSE) pulse = SERVO_MIN_PULSE;
@@ -182,7 +181,7 @@ static float PulseToAngle(uint16_t pulse)
     return ((float)(pulse - SERVO_MIN_PULSE) / (SERVO_MAX_PULSE - SERVO_MIN_PULSE)) * 180.0f;
 }
 
-/* ï¿½ï¿½ï¿½ï¿½ PWM Öµ ---------------------------------------------------------*/
+/* ÉèÖÃ PWM Âö³å ---------------------------------------------------------*/
 void Servo_SetPulse(ServoID id, uint16_t pulse_us)
 {
     if (id >= SERVO_NUM)
@@ -192,7 +191,7 @@ void Servo_SetPulse(ServoID id, uint16_t pulse_us)
     servo_tim.is_moving = 0;
 }
 
-/* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¦ -----------------------------------------------------------*/
+/* ÉèÖÃ¶æ»ú½Ç¶È -----------------------------------------------------------*/
 void Servo_SetAngle(ServoID id, float angle)
 {
     if (id >= SERVO_NUM)
@@ -202,7 +201,7 @@ void Servo_SetAngle(ServoID id, float angle)
     Servo_SetPulse(id, pulse);
 }
 
-/* Æ½ï¿½ï¿½ï¿½Æ¶ï¿½ï¿½ï¿½Å¹ï¿½ -----------------------------------------------------------*/
+/* Æ½»¬ÉèÖÃ¶æ»ú½Ç¶È -----------------------------------------------------------*/
 ServoStatus Servo_SetAngleSmooth(ServoID id, float target_angle, uint16_t move_time_ms)
 {
     if (id >= SERVO_NUM)
@@ -211,11 +210,11 @@ ServoStatus Servo_SetAngleSmooth(ServoID id, float target_angle, uint16_t move_t
     if (move_time_ms == 0)
         return SERVO_ERROR;
 
-    /* ï¿½ï¿½È¡ï¿½ï¿½Ç° PWM Öµï¿½ï¿½ */
+    /* »ñÈ¡µ±Ç° PWM Âö³åÖµ */
     uint16_t current_pulse = servo_tim.pulses[id];
     uint16_t target_pulse = AngleToPulse(target_angle);
 
-    /* ï¿½ï¿½ï¿½ï¿½ï¿½Æ¶ï¿½ï¿½ï¿½ï¿½ */
+    /* ¼ÇÂ¼ÔË¶¯²ÎÊý */
     servo_tim.move_start_pulse = current_pulse;
     servo_tim.move_target_pulse = target_pulse;
     servo_tim.move_duration_ms = move_time_ms;
@@ -225,7 +224,7 @@ ServoStatus Servo_SetAngleSmooth(ServoID id, float target_angle, uint16_t move_t
     return SERVO_OK;
 }
 
-/* Ö¹Í£ï¿½ï¿½Å¹ï¿½ -----------------------------------------------------------*/
+/* Í£Ö¹¶æ»ú -----------------------------------------------------------*/
 void Servo_Stop(ServoID id)
 {
     if (id >= SERVO_NUM)
@@ -234,20 +233,20 @@ void Servo_Stop(ServoID id)
     servo_tim.is_moving = 0;
 }
 
-/* ï¿½ï¿½Å¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ - ï¿½ï¿½ï¿½Òªï¿½ï¿½ main Ñ­ï¿½ï¿½ï¿½Ðµï¿½ï¿½ï¿½ ---------------------------------*/
+/* ¶æ»úÈÎÎñº¯Êý - ÐèÒªÔÚ main Ö÷Ñ­»·ÖÐµ÷ÓÃ ---------------------------------*/
 void Servo_Run(void)
 {
     uint32_t elapsed = HAL_GetTick() - servo_tim.move_start_time;
 
     if (servo_tim.is_moving && elapsed < servo_tim.move_duration_ms)
     {
-        /* ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ */
+        /* ¼ÆËãÔË¶¯±ÈÀý */
         float ratio = (float)elapsed / (float)servo_tim.move_duration_ms;
 
-        /* ï¿½ï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ */
+        /* ÏÞÖÆ±ÈÀý·¶Î§ */
         if (ratio > 1.0f) ratio = 1.0f;
 
-        /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ PWM Öµ */
+        /* ÏßÐÔ²åÖµ¼ÆËã PWM Âö³å */
         int32_t current = servo_tim.move_start_pulse;
         int32_t target = servo_tim.move_target_pulse;
         int32_t delta = target - current;
@@ -262,7 +261,7 @@ void Servo_Run(void)
     }
     else if (servo_tim.is_moving && elapsed >= servo_tim.move_duration_ms)
     {
-        /* ï¿½Æ¶ï¿½ï¿½ï¿½É£ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµ */
+        /* ÔË¶¯Íê³É£¬ÉèÖÃÄ¿±êÎ»ÖÃ */
         Servo_WritePulse(SERVO1, servo_tim.move_target_pulse);
         servo_tim.pulses[SERVO1] = servo_tim.move_target_pulse;
         servo_tim.is_moving = 0;

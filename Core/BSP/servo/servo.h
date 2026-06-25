@@ -1,7 +1,7 @@
 /**
   ******************************************************************************
   * @file    servo.h
-  * @brief   èˆµï¿½æœº PWM ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í·Ä¼ï¿½
+  * @brief   ¶æ»ú PWM ¿ØÖÆÇý¶¯Í·ÎÄ¼þ
   * @version V1.0
   * @date    2026-06-15
   ******************************************************************************
@@ -14,12 +14,12 @@
 extern "C" {
 #endif
 
-/* 1. ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ HAL Í·ï¿½Ä¼ï¿½ */
+/* 1. °üº¬ÐèÒªµÄ HAL Í·ÎÄ¼þ */
 #include "stm32f4xx_hal.h"
 #include <stdint.h>
 #include <stdlib.h>
 
-/* 2. Ó²ï¿½ï¿½ï¿½ï¿½ï¿½Å¶ï¿½ï¿½å£¨ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ TIM ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ PWM Í¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô­ï¿½ï¿½Í¼ï¿½Þ¸Ä£ï¿½ */
+/* 2. Ó²¼þÒý½Å¶¨Òå£¨ÐèÒª¸ù¾Ý TIM ¶¨Ê±Æ÷ºÍ PWM Í¨µÀ·ÖÅäÐÞ¸ÄÔ­ÀíÍ¼ÐÞ¸Ä£© */
 #define SERVO1_TIM              TIM3
 #define SERVO1_TIM_CLK_ENABLE   __HAL_RCC_TIM3_CLK_ENABLE
 #define SERVO1_TIM_PORT         GPIOA
@@ -44,22 +44,22 @@ extern "C" {
 #define SERVO4_TIM_PIN          GPIO_PIN_1
 #define SERVO4_TIM_AF           GPIO_AF2_TIM3
 
-/* 3. ï¿½ê¶¨ï¿½ï¿½ - PWM ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
-#define SERVO_PWM_PERIOD        19999       /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½50Hz (20ms)ï¿½ï¿½Period = (168MHz/168)/(50Hz) - 1 = 19999 */
-#define SERVO_PWM_PRESCALER     167         /* Ô¤ï¿½ï¿½Æµï¿½ï¿½168 = 168MHz/168 = 1MHz (1us per tick) */
+/* 3. ºê¶¨Òå - PWM ¶¨Ê±Æ÷²ÎÊý */
+#define SERVO_PWM_PERIOD        19999       /* ÖÜÆÚ50Hz (20ms)£¬Period = (168MHz/168)/(50Hz) - 1 = 19999 */
+#define SERVO_PWM_PRESCALER     167         /* Ô¤·ÖÆµ168 = 168MHz/168 = 1MHz (1us per tick) */
 
-/* PWM Öµï¿½ê¶¨ï¿½ï¿½ 0.5ms ~ 2.5ms ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½PWMï¿½ï¿½ï¿½ï¿½Îª 500 ~ 2500 */
+/* PWM Âö³å¿í¶Èºê¶¨Òå 0.5ms ~ 2.5ms ¶ÔÓ¦PWM¼ÆÊýÖµÎª 500 ~ 2500 */
 #define SERVO_MIN_PULSE         500
 #define SERVO_MAX_PULSE         2500
 #define SERVO_MID_PULSE         1500
 
-/* 4. ï¿½ï¿½Å¹ï¿½ï¿½Ê±ï¿½ï¿½ (ms) */
-#define SERVO_MOVE_DELAY        20          /* ï¿½ï¿½Ö®ï¿½ï¿½Ö®ï¿½ï¿½ï¿½Ê±ï¿½ï¿½(ms)ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½Ì§ï¿½ï¿½ï¿½ï¿½ */
+/* 4. ¶æ»ú×ª¶¯Ê±¼ä (ms) */
+#define SERVO_MOVE_DELAY        20          /* ¶æ»úÖ®¼äµÄÊ±¼äÑÓ³Ù(ms)£¬·ÀÖ¹¶æ»ú¶¶¶¯ */
 
-/* 5. ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+/* 5. ¶æ»úÊýÁ¿ */
 #define SERVO_COUNT             4
 
-/* 6. Ã¶ï¿½Ù¶ï¿½ï¿½ï¿½ */
+/* 6. Ã¶¾Ù¶¨Òå */
 typedef enum
 {
     SERVO1 = 0,
@@ -75,7 +75,7 @@ typedef enum
     SERVO_ERROR
 } ServoStatus;
 
-/* 7. ï¿½â²¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ */
+/* 7. Íâ²¿µ÷ÓÃ½Ó¿Ú */
 void Servo_Init(void);
 void Servo_SetAngle(ServoID id, float angle);
 void Servo_SetPulse(ServoID id, uint16_t pulse_us);
@@ -83,7 +83,7 @@ uint16_t Servo_GetPulse(ServoID id);
 ServoStatus Servo_SetAngleSmooth(ServoID id, float target_angle, uint16_t move_time_ms);
 void Servo_Stop(ServoID id);
 
-/* 8. ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ main Ñ­ï¿½ï¿½ï¿½Ð£ï¿½ */
+/* 8. ¶æ»úÈÎÎñº¯Êý£¬ÐèÒªÔÚ main Ñ­»·ÖÐµ÷ÓÃ */
 void Servo_Run(void);
 
 #ifdef __cplusplus

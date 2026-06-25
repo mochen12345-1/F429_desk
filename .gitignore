@@ -1,0 +1,36 @@
+# Keil MDK-ARM Build Outputs
+MDK-ARM/*/
+!MDK-ARM/*.uvprojx
+!MDK-ARM/*.uvoptx
+!MDK-ARM/*.uvgui.*
+MDK-ARM/build.log
+MDK-ARM/debug.log
+MDK-ARM/*.map
+MDK-ARM/*.htm
+MDK-ARM/*.hex
+MDK-ARM/*.axf
+MDK-ARM/*.crf
+MDK-ARM/*.d
+MDK-ARM/*.o
+MDK-ARM/*.lst
+MDK-ARM/*.bak
+
+# Build directories
+**/Debug/
+**/Release/
+
+# IDE settings
+.vscode/
+.vs/
+*.swp
+*.swo
+*~
+
+# OS files
+Thumbs.db
+.DS_Store
+*.bak
+
+# Generated documentation
+project_architecture.html
+CHANGELOG.html
